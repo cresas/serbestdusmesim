@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern Serbest Düşme Simülasyonu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+      /* CSS Variables */
+      :root {
+        --deep-space-blue: #0D1117;
+        --night-purple: #18122B;
+        --neon-cyan: #00F5FF;
+        --energetic-magenta: #E600FF;
+        --near-white: #E6EDF3;
+        --light-gray: #8B949E;
+        --card-bg: rgba(22, 27, 34, 0.6);
+        --card-border: rgba(255, 255, 255, 0.1);
+        --radius: 8px;
+      }
+
+      /* Reset and Base Styles */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        border-color: var(--card-border);
+      }
+
+      body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, var(--deep-space-blue) 0%, var(--night-purple) 100%);
+        color: var(--near-white);
+        min-height: 100vh;
+      }
+
+      h1, h2, h3 {
+        font-family: 'Exo 2', sans-serif;
+      }
+
+      /* Utility Classes */
+      .min-h-screen { min-height: 100vh; }
+      .p-4 { padding: 1rem; }
+      .mb-8 { margin-bottom: 2rem; }
+      .mb-6 { margin-bottom: 1.5rem; }
+      .mb-4 { margin-bottom: 1rem; }
+      .mb-2 { margin-bottom: 0.5rem; }
+      .mt-6 { margin-top: 1.5rem; }
+      .mt-2 { margin-top: 0.5rem; }
+      .max-w-7xl { max-width: 80rem; }
+      .mx-auto { margin-left: auto; margin-right: auto; }
+      .text-center { text-align: center; }
+      .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+      .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .text-xs { font-size: 0.75rem; line-height: 1rem; }
+      .font-bold { font-weight: 700; }
+      .font-semibold { font-weight: 600; }
+      .font-medium { font-weight: 500; }
+      .text-near-white { color: var(--near-white); }
+      .text-light-gray { color: var(--light-gray); }
+      .text-neon-cyan { color: var(--neon-cyan); }
+      .grid { display: grid; }
+      .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+      .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .gap-6 { gap: 1.5rem; }
+      .gap-4 { gap: 1rem; }
+      .gap-2 { gap: 0.5rem; }
+      .flex { display: flex; }
+      .items-center { align-items: center; }
+      .justify-center { justify-content: center; }
+      .justify-between { justify-content: space-between; }
+      .flex-wrap { flex-wrap: wrap; }
+      .space-y-4 > * + * { margin-top: 1rem; }
+      .space-y-3 > * + * { margin-top: 0.75rem; }
+      .w-full { width: 100%; }
+      .max-h-96 { max-height: 24rem; }
+      .overflow-y-auto { overflow-y: auto; }
+      .block { display: block; }
+      .hidden { display: none; }
+      .rounded-lg { border-radius: var(--radius); }
+      .border { border-width: 1px; }
+      .max-w-full { max-width: 100%; }
+      .h-auto { height: auto; }
+
+      @media (min-width: 1024px) {
+        .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .lg\:col-span-1 { grid-column: span 1 / span 1; }
+        .lg\:col-span-3 { grid-column: span 3 / span 3; }
+      }
+
+      @media (min-width: 768px) {
+        .md\:text-5xl { font-size: 3rem; line-height: 1; }
+        .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      }
+
+      /* Component Styles */
+      .glass-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      }
+
+      .modern-button {
+        border-radius: var(--radius);
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border: none;
+        font-size: 0.875rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+
+      .modern-button-primary {
+        background-color: var(--neon-cyan);
+        color: var(--deep-space-blue);
+      }
+
+      .modern-button-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
+      }
+
+      .modern-button-secondary {
+        background-color: transparent;
+        color: var(--neon-cyan);
+        border: 2px solid var(--neon-cyan);
+      }
+
+      .modern-button-secondary:hover {
+        background-color: rgba(0, 245, 255, 0.1);
+      }
+
+      .modern-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .modern-button-toggle {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        border: 1px solid var(--neon-cyan);
+        background: transparent;
+        color: var(--neon-cyan);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        font-size: 16px;
+      }
+
+      .modern-button-toggle:hover {
+        background: rgba(0, 245, 255, 0.1);
+        box-shadow: 0 0 10px rgba(0, 245, 255, 0.3);
+      }
+
+      .modern-input {
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: var(--near-white);
+        padding: 10px;
+        width: 100%;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .modern-input:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--neon-cyan);
+      }
+
+      .modern-select {
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: var(--near-white);
+        padding: 10px;
+        width: 100%;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .modern-select:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--neon-cyan);
+      }
+
+      .modern-select option {
+        background: var(--deep-space-blue);
+        color: var(--near-white);
+        padding: 8px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .info-card {
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+      }
+
+      .info-card-label {
+        color: var(--light-gray);
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+
+      .info-card-value {
+        color: var(--neon-cyan);
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .data-table {
+        width: 100%;
+        overflow: hidden;
+        border-radius: var(--radius);
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+      }
+
+      .data-table th {
+        background: rgba(0, 245, 255, 0.1);
+        color: var(--neon-cyan);
+        font-weight: 600;
+        padding: 12px;
+        text-align: center;
+      }
+
+      .data-table td {
+        color: var(--near-white);
+        padding: 10px 12px;
+        text-align: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .data-table tbody tr:hover {
+        background: rgba(0, 245, 255, 0.05);
+      }
+
+      .planet-info {
+        background: rgba(0, 245, 255, 0.1);
+        border: 1px solid rgba(0, 245, 255, 0.3);
+        border-radius: 8px;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .planet-info-text {
+        color: var(--neon-cyan);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+
+      .pagination-button {
+        min-width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--card-border);
+        background: rgba(0, 0, 0, 0.2);
+        color: var(--near-white);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .pagination-button:hover {
+        border-color: var(--neon-cyan);
+        background: rgba(0, 245, 255, 0.1);
+        color: var(--neon-cyan);
+      }
+
+      .pagination-button.active {
+        background: var(--neon-cyan);
+        color: var(--deep-space-blue);
+        border-color: var(--neon-cyan);
+        box-shadow: 0 0 15px rgba(0, 245, 255, 0.3);
+      }
+
+      .pagination-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background: rgba(0, 0, 0, 0.1);
+      }
+
+      .pagination-info {
+        color: var(--light-gray);
+        font-size: 13px;
+        margin: 0 12px;
+        white-space: nowrap;
+      }
+
+      /* Modal styles */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        animation: fadeIn 0.2s ease-out;
+      }
+
+      .modal-content {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--card-border);
+        border-radius: 20px;
+        max-width: 95vw;
+        max-height: 90vh;
+        width: 1000px;
+        margin: 20px;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+        animation: slideIn 0.3s ease-out;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .modal-header {
+        padding: 24px 24px 16px;
+        border-bottom: 1px solid var(--card-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .modal-body {
+        padding: 24px;
+        overflow-y: auto;
+        flex: 1;
+      }
+
+      .modal-close {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--neon-cyan);
+        background: transparent;
+        color: var(--neon-cyan);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        font-size: 18px;
+      }
+
+      .modal-close:hover {
+        background: var(--neon-cyan);
+        color: var(--deep-space-blue);
+        box-shadow: 0 0 15px rgba(0, 245, 255, 0.5);
+      }
+
+      .control-panel-collapsed .parameters-section {
+        display: none;
+      }
+
+      .control-panel-collapsed .planet-info {
+        display: none;
+      }
+
+      .fullscreen-button {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        border: 1px solid var(--neon-cyan);
+        background: rgba(0, 0, 0, 0.7);
+        color: var(--neon-cyan);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        font-size: 18px;
+        z-index: 10;
+      }
+
+      .fullscreen-button:hover {
+        background: rgba(0, 245, 255, 0.1);
+        box-shadow: 0 0 10px rgba(0, 245, 255, 0.3);
+      }
+
+      .simulation-container {
+        position: relative;
+      }
+
+      .simulation-container.fullscreen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1000;
+        background: var(--deep-space-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .simulation-container.fullscreen .glass-card {
+        max-width: none;
+        max-height: none;
+        width: auto;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+      }
+
+      .simulation-container.fullscreen #simulationCanvas {
+        width: auto;
+        height: auto;
+        max-width: 85vw;
+        max-height: 70vh;
+      }
+
+      /* Fullscreen Control Panel Styles */
+      .fullscreen-controls {
+        display: none;
+        margin-top: 20px;
+        padding: 16px;
+        background: rgba(22, 27, 34, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        backdrop-filter: blur(12px);
+        min-width: 300px;
+      }
+
+      .simulation-container.fullscreen .fullscreen-controls {
+        display: block;
+      }
+
+      .fullscreen-controls .control-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .fullscreen-controls .control-buttons .modern-button {
+        padding: 12px 16px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .fullscreen-controls .info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+
+      .fullscreen-controls .info-card {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 12px;
+        text-align: center;
+      }
+
+      .fullscreen-controls .info-card-label {
+        color: var(--light-gray);
+        font-size: 11px;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+
+      .fullscreen-controls .info-card-value {
+        color: var(--neon-cyan);
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      /* Hide original controls when fullscreen */
+      .simulation-container.fullscreen ~ * .modern-button {
+        pointer-events: none;
+        opacity: 0.3;
+      }
+
+      @keyframes fadeIn {
+        0% { opacity: 0; }
+        100% { opacity: 1; }
+      }
+
+      @keyframes slideIn {
+        0% {
+          opacity: 0;
+          transform: scale(0.9) translateY(-20px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="min-h-screen p-2" style="background: linear-gradient(135deg, var(--deep-space-blue) 0%, var(--night-purple) 100%);">
+        <div class="max-w-full mx-auto">
+
+          
+          <!-- Main Content -->
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            <!-- Control Panel -->
+            <div class="lg:col-span-1">
+              <div class="glass-card">
+                <div class="flex items-center justify-between mb-6">
+                  <h2 class="text-xl font-semibold text-neon-cyan flex items-center gap-2">
+                    ⚙️ Kontrol Paneli
+                  </h2>
+                  <button id="toggleControlPanel" class="modern-button-toggle">
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye-off "><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path><line x1="2" x2="22" y1="2" y2="22"></line></svg></button>
+                </div>
+                
+                <div id="controlPanelContent">
+                  <!-- Parameters -->
+                  <div class="parameters-section space-y-4">
+                    <div>
+                      <label class="block text-sm font-medium text-light-gray mb-2">
+                        İlk Hız (m/s)
+                      </label>
+                      <input
+                        type="number"
+                        id="initialVelocity"
+                        value="0"
+                        step="0.1"
+                        class="modern-input w-full"
+                      />
+                    </div>
+                    
+                    <div>
+                      <label class="block text-sm font-medium text-light-gray mb-2">
+                        Yükseklik (m)
+                      </label>
+                      <input
+                        type="number"
+                        id="initialHeight"
+                        value="50"
+                        step="1"
+                        min="1"
+                        class="modern-input w-full"
+                      />
+                    </div>
+                    
+                    <div>
+                      <label class="block text-sm font-medium text-light-gray mb-2">
+                        Kütle (kg)
+                      </label>
+                      <input
+                        type="number"
+                        id="mass"
+                        value="1"
+                        step="0.1"
+                        min="0.1"
+                        class="modern-input w-full"
+                      />
+                    </div>
+                    
+                    <div>
+                      <label class="block text-sm font-medium text-light-gray mb-2">
+                        Gezegen
+                      </label>
+                      <select id="planet" class="modern-select w-full">
+                        <option value="earth">Dünya</option>
+                        <option value="moon">Ay</option>
+                        <option value="mars">Mars</option>
+                        <option value="custom">Özel</option>
+                      </select>
+                    </div>
+                    
+                    <div id="customGravityDiv" class="hidden">
+                      <label class="block text-sm font-medium text-light-gray mb-2">
+                        Yer Çekimi (m/s²)
+                      </label>
+                      <input
+                        type="number"
+                        id="customGravity"
+                        value="9.81"
+                        step="0.01"
+                        min="0.1"
+                        class="modern-input w-full"
+                      />
+                    </div>
+                  </div>
+                  
+                  <!-- Control Buttons -->
+                  <div class="mt-6 space-y-3">
+                    <button
+                      id="startStopBtn"
+                      class="modern-button modern-button-primary w-full flex items-center justify-center gap-2"
+                    >
+                      ▶️ Başlat
+                    </button>
+                    
+                    <button
+                      id="restartBtn"
+                      class="modern-button modern-button-secondary w-full flex items-center justify-center gap-2"
+                    >
+                      🔄 Tekrar Başlat
+                    </button>
+                    
+                    <button
+                      id="detailedTableBtn"
+                      class="modern-button modern-button-secondary w-full flex items-center justify-center gap-2"
+                    >
+                      📊 Detaylı Tablo
+                    </button>
+                    
+                    <button
+                      id="downloadBtn"
+                      class="modern-button modern-button-secondary w-full flex items-center justify-center gap-2"
+                    >
+                      ⬇️ İndir
+                    </button>
+                  </div>
+                  
+                  <!-- Current Planet Info -->
+                  <div class="planet-info">
+                    <span id="planetIcon">🌍</span>
+                    <span class="planet-info-text" id="planetInfo">
+                      Dünya: 9.81 m/s²
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Simulation Canvas -->
+            <div class="lg:col-span-3">
+              <div id="simulationContainer" class="simulation-container glass-card">
+                <h2 class="text-xl font-semibold text-neon-cyan mb-4">
+                  Simülasyon Alanı
+                </h2>
+                
+                <button id="fullscreenBtn" class="fullscreen-button" title="Tam Ekran">
+                  ⛶
+                </button>
+                
+                <div class="flex justify-center mb-6">
+                  <canvas
+                    id="simulationCanvas"
+                    width="480"
+                    height="640"
+                    class="border rounded-lg max-w-full h-auto"
+                    style="background: rgba(13, 17, 23, 0.9); border-color: var(--card-border);"
+                  ></canvas>
+                </div>
+                
+                <!-- Current Values -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div class="info-card">
+                    <div class="info-card-label">Zaman</div>
+                    <div class="info-card-value" id="timeValue">
+                      0.00 s
+                    </div>
+                  </div>
+                  
+                  <div class="info-card">
+                    <div class="info-card-label">Yükseklik</div>
+                    <div class="info-card-value" id="heightValue">
+                      50.00 m
+                    </div>
+                  </div>
+                  
+                  <div class="info-card">
+                    <div class="info-card-label">Hız</div>
+                    <div class="info-card-value" id="velocityValue">
+                      0.00 m/s
+                    </div>
+                  </div>
+                  
+                  <div class="info-card">
+                    <div class="info-card-label">İvme</div>
+                    <div class="info-card-value" id="accelerationValue">
+                      9.81 m/s²
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Fullscreen Controls (Hidden by default) -->
+                <div class="fullscreen-controls" id="fullscreenControls">
+                  <div class="control-buttons">
+                    <button id="fullscreenStartStopBtn" class="modern-button modern-button-primary flex items-center justify-center gap-2">
+                      ▶️ Başlat
+                    </button>
+                    <button id="fullscreenRestartBtn" class="modern-button modern-button-secondary flex items-center justify-center gap-2">
+                      🔄 Tekrar Başlat
+                    </button>
+                    <button id="fullscreenDetailedTableBtn" class="modern-button modern-button-secondary flex items-center justify-center gap-2">
+                      📊 Detaylı Tablo
+                    </button>
+                    <button id="fullscreenDownloadBtn" class="modern-button modern-button-secondary flex items-center justify-center gap-2">
+                      ⬇️ İndir
+                    </button>
+                  </div>
+                  
+                  <div class="info-grid">
+                    <div class="info-card">
+                      <div class="info-card-label">Zaman</div>
+                      <div class="info-card-value" id="fullscreenTimeValue">0.00 s</div>
+                    </div>
+                    <div class="info-card">
+                      <div class="info-card-label">Yükseklik</div>
+                      <div class="info-card-value" id="fullscreenHeightValue">50.00 m</div>
+                    </div>
+                    <div class="info-card">
+                      <div class="info-card-label">Hız</div>
+                      <div class="info-card-value" id="fullscreenVelocityValue">0.00 m/s</div>
+                    </div>
+                    <div class="info-card">
+                      <div class="info-card-label">İvme</div>
+                      <div class="info-card-value" id="fullscreenAccelerationValue">9.81 m/s²</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="text-xl font-semibold text-near-white" id="modalTitle">
+            📊 Simülasyon Veri Tablosu
+          </h2>
+          <button id="modalCloseBtn" class="modal-close">
+            ×
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+              <div class="text-sm text-light-gray" id="modalInfo">
+                Sayfa 1 / 1 - Toplam 0 kayıt
+              </div>
+              <button
+                id="modalDownloadBtn"
+                class="modern-button modern-button-primary flex items-center gap-2"
+              >
+                ⬇️ İndir
+              </button>
+            </div>
+            
+            <div class="max-h-96 overflow-y-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Zaman (s)</th>
+                    <th>Yükseklik (m)</th>
+                    <th>Hız (m/s)</th>
+                    <th>İvme (m/s²)</th>
+                    <th>Yer Değiştirme (m)</th>
+                    <th>Kütle (kg)</th>
+                  </tr>
+                </thead>
+                <tbody id="modalDataTableBody">
+                  <!-- Data will be inserted here -->
+                </tbody>
+              </table>
+            </div>
+            
+            <div id="modalPagination" class="pagination"></div>
+            
+            <div id="modalNoDataMessage" class="text-center py-8 text-light-gray">
+              Henüz veri bulunmuyor. Simülasyonu çalıştırarak veri toplayın.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Simulation state
+      let simulationState = {
+        isRunning: false,
+        time: 0,
+        currentHeight: 50,
+        currentVelocity: 0,
+        displacement: 0,
+        ballY: 0
+      };
+
+      let dataHistory = [];
+      let trail = [];
+      let intervalId = null;
+      let modalCurrentPage = 1;
+      const itemsPerPage = 7; // Changed from 20 to 7
+
+      // Constants
+      const SCALE = 6;
+      const CANVAS_WIDTH = 480;
+      const CANVAS_HEIGHT = 640;
+
+      const PLANETS = {
+        earth: { name: 'Dünya', gravity: 9.81, icon: '🌍' },
+        moon: { name: 'Ay', gravity: 1.62, icon: '🌙' },
+        mars: { name: 'Mars', gravity: 3.71, icon: '🔴' },
+        custom: { name: 'Özel', gravity: 9.81, icon: '⚙️' }
+      };
+
+      // Get canvas and context
+      const canvas = document.getElementById('simulationCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // Get DOM elements
+      const initialVelocityInput = document.getElementById('initialVelocity');
+      const initialHeightInput = document.getElementById('initialHeight');
+      const massInput = document.getElementById('mass');
+      const planetSelect = document.getElementById('planet');
+      const customGravityInput = document.getElementById('customGravity');
+      const customGravityDiv = document.getElementById('customGravityDiv');
+      const startStopBtn = document.getElementById('startStopBtn');
+      const restartBtn = document.getElementById('restartBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const detailedTableBtn = document.getElementById('detailedTableBtn');
+      const planetIcon = document.getElementById('planetIcon');
+      const planetInfo = document.getElementById('planetInfo');
+      const timeValue = document.getElementById('timeValue');
+      const heightValue = document.getElementById('heightValue');
+      const velocityValue = document.getElementById('velocityValue');
+      const accelerationValue = document.getElementById('accelerationValue');
+      const modal = document.getElementById('modal');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalInfo = document.getElementById('modalInfo');
+      const modalDownloadBtn = document.getElementById('modalDownloadBtn');
+      const modalDataTableBody = document.getElementById('modalDataTableBody');
+      const modalPagination = document.getElementById('modalPagination');
+      const modalNoDataMessage = document.getElementById('modalNoDataMessage');
+      const toggleControlPanel = document.getElementById('toggleControlPanel');
+      const controlPanelContent = document.getElementById('controlPanelContent');
+      
+      // Fullscreen elements
+      const fullscreenStartStopBtn = document.getElementById('fullscreenStartStopBtn');
+      const fullscreenRestartBtn = document.getElementById('fullscreenRestartBtn');
+      const fullscreenDownloadBtn = document.getElementById('fullscreenDownloadBtn');
+      const fullscreenDetailedTableBtn = document.getElementById('fullscreenDetailedTableBtn');
+      const fullscreenTimeValue = document.getElementById('fullscreenTimeValue');
+      const fullscreenHeightValue = document.getElementById('fullscreenHeightValue');
+      const fullscreenVelocityValue = document.getElementById('fullscreenVelocityValue');
+      const fullscreenAccelerationValue = document.getElementById('fullscreenAccelerationValue');
+
+      // Helper functions
+      function getParameters() {
+        const planet = planetSelect.value;
+        const gravity = planet === 'custom' ? parseFloat(customGravityInput.value) : PLANETS[planet].gravity;
+        return {
+          initialVelocity: parseFloat(initialVelocityInput.value) || 0,
+          initialHeight: Math.max(1, parseFloat(initialHeightInput.value) || 1),
+          mass: Math.max(0.1, parseFloat(massInput.value) || 0.1),
+          gravity: gravity,
+          planet: planet
+        };
+      }
+
+      function getBallRadius() {
+        const params = getParameters();
+        return Math.min(20, 8 + params.mass * 2);
+      }
+
+      function calculateInitialBallY() {
+        const params = getParameters();
+        const ballRadius = getBallRadius();
+        const y = CANVAS_HEIGHT - ballRadius - 4 - (params.initialHeight * SCALE);
+        return Math.max(ballRadius, y);
+      }
+
+      // Drawing functions
+      function drawGrid() {
+        ctx.strokeStyle = 'rgba(0, 245, 255, 0.1)';
+        ctx.lineWidth = 0.5;
+        
+        // Horizontal grid lines
+        for (let i = 0; i <= CANVAS_HEIGHT; i += 20) {
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(CANVAS_WIDTH, i);
+          ctx.stroke();
+        }
+        
+        // Vertical grid lines
+        for (let i = 0; i <= CANVAS_WIDTH; i += 20) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, CANVAS_HEIGHT);
+          ctx.stroke();
+        }
+      }
+
+      function drawBall(yPos) {
+        const ballRadius = getBallRadius();
+        
+        // Ball shadow
+        ctx.beginPath();
+        ctx.arc(CANVAS_WIDTH / 2 + 2, yPos + 2, ballRadius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+        ctx.fill();
+        
+        // Main ball
+        ctx.beginPath();
+        ctx.arc(CANVAS_WIDTH / 2, yPos, ballRadius, 0, Math.PI * 2);
+        
+        // Gradient ball
+        const gradient = ctx.createRadialGradient(
+          CANVAS_WIDTH / 2 - ballRadius / 3,
+          yPos - ballRadius / 3,
+          0,
+          CANVAS_WIDTH / 2,
+          yPos,
+          ballRadius
+        );
+        gradient.addColorStop(0, '#00F5FF');
+        gradient.addColorStop(1, '#0077AA');
+        
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        
+        // Ball outline
+        ctx.strokeStyle = 'rgba(0, 245, 255, 0.8)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      function drawTrail() {
+        trail.forEach((yPos, index) => {
+          const opacity = index / trail.length;
+          const radius = (index / trail.length) * 4 + 1;
+          
+          ctx.beginPath();
+          ctx.arc(CANVAS_WIDTH / 2, yPos, radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(0, 245, 255, ${opacity * 0.6})`;
+          ctx.fill();
+        });
+      }
+
+      function drawGround() {
+        ctx.fillStyle = '#444';
+        ctx.fillRect(0, CANVAS_HEIGHT - 4, CANVAS_WIDTH, 4);
+        
+        // Ground glow effect
+        ctx.fillStyle = 'rgba(0, 245, 255, 0.2)';
+        ctx.fillRect(0, CANVAS_HEIGHT - 6, CANVAS_WIDTH, 2);
+      }
+
+      function renderCanvas() {
+        // Clear canvas with dark background
+        ctx.fillStyle = 'rgba(13, 17, 23, 0.9)';
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        
+        drawGrid();
+        drawGround();
+        drawTrail();
+        drawBall(simulationState.ballY);
+      }
+
+      // Update UI
+      function updateUI() {
+        const timeText = `${simulationState.time.toFixed(2)} s`;
+        const heightText = `${simulationState.currentHeight.toFixed(2)} m`;
+        const velocityText = `${simulationState.currentVelocity.toFixed(2)} m/s`;
+        
+        const params = getParameters();
+        const accelerationText = `${params.gravity.toFixed(2)} m/s²`;
+        
+        // Update regular UI
+        timeValue.textContent = timeText;
+        heightValue.textContent = heightText;
+        velocityValue.textContent = velocityText;
+        accelerationValue.textContent = accelerationText;
+        
+        // Update fullscreen UI
+        fullscreenTimeValue.textContent = timeText;
+        fullscreenHeightValue.textContent = heightText;
+        fullscreenVelocityValue.textContent = velocityText;
+        fullscreenAccelerationValue.textContent = accelerationText;
+        
+        // Update planet info
+        const planetData = PLANETS[params.planet];
+        planetIcon.textContent = planetData.icon;
+        planetInfo.textContent = `${planetData.name}: ${params.gravity.toFixed(2)} m/s²`;
+      }
+
+      // Modal functions
+      function updateModalDataTable() {
+        const totalPages = Math.ceil(dataHistory.length / itemsPerPage);
+        const startIndex = (modalCurrentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const currentData = dataHistory.slice(startIndex, endIndex);
+
+        modalTitle.textContent = `📊 Simülasyon Veri Tablosu (${dataHistory.length} kayıt)`;
+        modalInfo.textContent = `Sayfa ${modalCurrentPage} / ${totalPages} - Toplam ${dataHistory.length} kayıt`;
+
+        // Clear table
+        modalDataTableBody.innerHTML = '';
+
+        // Add data rows
+        currentData.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${row.time.toFixed(2)}</td>
+            <td>${row.height.toFixed(2)}</td>
+            <td>${row.velocity.toFixed(2)}</td>
+            <td>${row.acceleration.toFixed(2)}</td>
+            <td>${row.displacement.toFixed(2)}</td>
+            <td>${row.mass.toFixed(1)}</td>
+          `;
+          modalDataTableBody.appendChild(tr);
+        });
+
+        // Update pagination
+        updateModalPagination();
+
+        // Show/hide no data message
+        if (dataHistory.length === 0) {
+          modalNoDataMessage.style.display = 'block';
+          modalPagination.style.display = 'none';
+        } else {
+          modalNoDataMessage.style.display = 'none';
+          modalPagination.style.display = 'flex';
+        }
+      }
+
+      function updateModalPagination() {
+        const totalPages = Math.ceil(dataHistory.length / itemsPerPage);
+        const startIndex = (modalCurrentPage - 1) * itemsPerPage;
+        const endIndex = Math.min(startIndex + itemsPerPage, dataHistory.length);
+
+        modalPagination.innerHTML = '';
+
+        if (totalPages <= 1) return;
+
+        // Previous button
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'pagination-button';
+        prevBtn.textContent = '‹';
+        prevBtn.disabled = modalCurrentPage === 1;
+        prevBtn.onclick = () => changeModalPage(modalCurrentPage - 1);
+        modalPagination.appendChild(prevBtn);
+
+        // Page numbers
+        const maxVisible = 7;
+        let startPage = Math.max(1, modalCurrentPage - Math.floor(maxVisible / 2));
+        let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+
+        if (endPage - startPage + 1 < maxVisible) {
+          startPage = Math.max(1, endPage - maxVisible + 1);
+        }
+
+        if (startPage > 1) {
+          const firstBtn = document.createElement('button');
+          firstBtn.className = 'pagination-button';
+          firstBtn.textContent = '1';
+          firstBtn.onclick = () => changeModalPage(1);
+          modalPagination.appendChild(firstBtn);
+
+          if (startPage > 2) {
+            const dots = document.createElement('span');
+            dots.className = 'pagination-info';
+            dots.textContent = '...';
+            modalPagination.appendChild(dots);
+          }
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+          const pageBtn = document.createElement('button');
+          pageBtn.className = `pagination-button ${i === modalCurrentPage ? 'active' : ''}`;
+          pageBtn.textContent = i;
+          pageBtn.onclick = () => changeModalPage(i);
+          modalPagination.appendChild(pageBtn);
+        }
+
+        if (endPage < totalPages) {
+          if (endPage < totalPages - 1) {
+            const dots = document.createElement('span');
+            dots.className = 'pagination-info';
+            dots.textContent = '...';
+            modalPagination.appendChild(dots);
+          }
+
+          const lastBtn = document.createElement('button');
+          lastBtn.className = 'pagination-button';
+          lastBtn.textContent = totalPages;
+          lastBtn.onclick = () => changeModalPage(totalPages);
+          modalPagination.appendChild(lastBtn);
+        }
+
+        // Next button
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'pagination-button';
+        nextBtn.textContent = '›';
+        nextBtn.disabled = modalCurrentPage === totalPages;
+        nextBtn.onclick = () => changeModalPage(modalCurrentPage + 1);
+        modalPagination.appendChild(nextBtn);
+
+        // Info
+        const info = document.createElement('span');
+        info.className = 'pagination-info';
+        info.textContent = `${startIndex + 1}-${endIndex} / ${dataHistory.length}`;
+        modalPagination.appendChild(info);
+      }
+
+      function changeModalPage(page) {
+        const totalPages = Math.ceil(dataHistory.length / itemsPerPage);
+        if (page >= 1 && page <= totalPages) {
+          modalCurrentPage = page;
+          updateModalDataTable();
+        }
+      }
+
+      // Simulation functions
+      function startSimulation() {
+        if (simulationState.isRunning) return;
+
+        const params = getParameters();
+        const initialBallY = calculateInitialBallY();
+
+        simulationState = {
+          isRunning: true,
+          time: 0,
+          currentHeight: params.initialHeight,
+          currentVelocity: params.initialVelocity,
+          displacement: 0,
+          ballY: initialBallY
+        };
+
+        dataHistory = [];
+        trail = [];
+        modalCurrentPage = 1;
+
+        // Disable inputs
+        setInputsDisabled(true);
+        startStopBtn.innerHTML = '⏸️ Durdur';
+        fullscreenStartStopBtn.innerHTML = '⏸️ Durdur';
+
+        let time = 0;
+
+        intervalId = setInterval(() => {
+          time += 0.1;
+
+          const velocity = params.initialVelocity + params.gravity * time;
+          const displacement = params.initialVelocity * time + 0.5 * params.gravity * time * time;
+          const currentHeight = Math.max(0, params.initialHeight - displacement);
+          const ballY = initialBallY + displacement * SCALE;
+          const actualBallY = Math.min(ballY, CANVAS_HEIGHT - getBallRadius() - 4);
+
+          simulationState = {
+            ...simulationState,
+            time,
+            currentHeight,
+            currentVelocity: velocity,
+            displacement,
+            ballY: actualBallY
+          };
+
+          // Update trail
+          trail.push(actualBallY);
+          if (trail.length > 30) {
+            trail = trail.slice(-30);
+          }
+
+          // Add data to history
+          const newData = {
+            time: parseFloat(time.toFixed(2)),
+            height: parseFloat(currentHeight.toFixed(2)),
+            velocity: parseFloat(velocity.toFixed(2)),
+            acceleration: parseFloat(params.gravity.toFixed(2)),
+            displacement: parseFloat(displacement.toFixed(2)),
+            mass: parseFloat(params.mass.toFixed(1))
+          };
+
+          dataHistory.push(newData);
+
+          // Update UI
+          updateUI();
+          renderCanvas();
+
+          // Stop when ball reaches ground
+          if (currentHeight <= 0.001) {
+            stopSimulation();
+            bounceEffect();
+          }
+        }, 100);
+      }
+
+      function stopSimulation() {
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+
+        simulationState.isRunning = false;
+        setInputsDisabled(false);
+        startStopBtn.innerHTML = '▶️ Başlat';
+        fullscreenStartStopBtn.innerHTML = '▶️ Başlat';
+      }
+
+      function restartSimulation() {
+        stopSimulation();
+
+        const params = getParameters();
+        simulationState = {
+          isRunning: false,
+          time: 0,
+          currentHeight: params.initialHeight,
+          currentVelocity: params.initialVelocity,
+          displacement: 0,
+          ballY: calculateInitialBallY()
+        };
+
+        dataHistory = [];
+        trail = [];
+        modalCurrentPage = 1;
+
+        updateUI();
+        renderCanvas();
+      }
+
+      function bounceEffect() {
+        let bounceCount = 0;
+        const ballRadius = getBallRadius();
+        const bounceInterval = setInterval(() => {
+          simulationState.ballY = bounceCount % 2 === 0 
+            ? CANVAS_HEIGHT - ballRadius - 4 - 10
+            : CANVAS_HEIGHT - ballRadius - 4;
+
+          renderCanvas();
+          bounceCount++;
+
+          if (bounceCount >= 6) {
+            clearInterval(bounceInterval);
+            simulationState.ballY = CANVAS_HEIGHT - ballRadius - 4;
+            renderCanvas();
+          }
+        }, 150);
+      }
+
+      function setInputsDisabled(disabled) {
+        initialVelocityInput.disabled = disabled;
+        initialHeightInput.disabled = disabled;
+        massInput.disabled = disabled;
+        planetSelect.disabled = disabled;
+        customGravityInput.disabled = disabled;
+      }
+
+      // Download CSV
+      function downloadCSV() {
+        if (dataHistory.length === 0) return;
+
+        const headers = ['Zaman (s)', 'Yükseklik (m)', 'Hız (m/s)', 'İvme (m/s²)', 'Yer Değiştirme (m)', 'Kütle (kg)'];
+        const csvContent = [
+          headers.join(';'),
+          ...dataHistory.map(row => [
+            row.time.toString().replace('.', ','),
+            row.height.toString().replace('.', ','),
+            row.velocity.toString().replace('.', ','),
+            row.acceleration.toString().replace('.', ','),
+            row.displacement.toString().replace('.', ','),
+            row.mass.toString().replace('.', ',')
+          ].join(';'))
+        ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'serbest_dusme_verileri.csv';
+        link.click();
+      }
+
+      // Modal functions
+      function openModal() {
+        modal.style.display = 'flex';
+        modal.classList.remove('hidden');
+        updateModalDataTable();
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modal.style.display = 'none';
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'unset';
+      }
+
+      // Control Panel Toggle
+      let isPanelCollapsed = false;
+      toggleControlPanel.addEventListener('click', () => {
+        isPanelCollapsed = !isPanelCollapsed;
+        
+        if (isPanelCollapsed) {
+          controlPanelContent.classList.add('control-panel-collapsed');  // Parametreleri gizle
+          toggleControlPanel.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye "><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+        } else {
+          controlPanelContent.classList.remove('control-panel-collapsed');  // Parametreleri göster
+          toggleControlPanel.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye-off "><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path><line x1="2" x2="22" y1="2" y2="22"></line></svg>';
+        }
+      });
+
+      // Fullscreen Toggle
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const simulationContainer = document.getElementById('simulationContainer');
+      let isFullscreen = false;
+
+      fullscreenBtn.addEventListener('click', () => {
+        isFullscreen = !isFullscreen;
+        
+        if (isFullscreen) {
+          simulationContainer.classList.add('fullscreen');
+          fullscreenBtn.innerHTML = '⚉';
+          fullscreenBtn.title = 'Tam Ekrandan Çık';
+          document.body.style.overflow = 'hidden';
+        } else {
+          simulationContainer.classList.remove('fullscreen');
+          fullscreenBtn.innerHTML = '⛶';
+          fullscreenBtn.title = 'Tam Ekran';
+          document.body.style.overflow = 'unset';
+        }
+      });
+
+      // ESC tuşu ile tam ekrandan çıkış
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isFullscreen) {
+          isFullscreen = false;
+          simulationContainer.classList.remove('fullscreen');
+          fullscreenBtn.innerHTML = '⛶';
+          fullscreenBtn.title = 'Tam Ekran';
+          document.body.style.overflow = 'unset';
+        }
+      });
+
+      // Event listeners
+      planetSelect.addEventListener('change', () => {
+        if (planetSelect.value === 'custom') {
+          customGravityDiv.classList.remove('hidden');
+        } else {
+          customGravityDiv.classList.add('hidden');
+        }
+        updateUI();
+      });
+
+      startStopBtn.addEventListener('click', () => {
+        if (simulationState.isRunning) {
+          stopSimulation();
+        } else {
+          startSimulation();
+        }
+      });
+
+      // Fullscreen button events
+      fullscreenStartStopBtn.addEventListener('click', () => {
+        if (simulationState.isRunning) {
+          stopSimulation();
+        } else {
+          startSimulation();
+        }
+      });
+
+      fullscreenRestartBtn.addEventListener('click', restartSimulation);
+      fullscreenDownloadBtn.addEventListener('click', downloadCSV);
+      fullscreenDetailedTableBtn.addEventListener('click', openModal);
+
+      restartBtn.addEventListener('click', restartSimulation);
+      downloadBtn.addEventListener('click', downloadCSV);
+      detailedTableBtn.addEventListener('click', openModal);
+      modalCloseBtn.addEventListener('click', closeModal);
+      modalDownloadBtn.addEventListener('click', downloadCSV);
+
+      // Close modal when clicking outside
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeModal();
+        }
+      });
+
+      // Close modal with Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      // Update UI when inputs change
+      [initialVelocityInput, initialHeightInput, massInput, customGravityInput].forEach(input => {
+        input.addEventListener('input', () => {
+          if (!simulationState.isRunning) {
+            restartSimulation();
+          }
+        });
+      });
+
+      // Initialize
+      function initializeApp() {
+        // Ensure modal is completely hidden on startup
+        modal.style.display = 'none';
+        modal.classList.add('hidden');
+        restartSimulation();
+      }
+
+      // Call initialization
+      initializeApp();
+    </script>
+  </body>
+</html>
